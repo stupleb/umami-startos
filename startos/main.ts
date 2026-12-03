@@ -1,19 +1,23 @@
+import { compareSync } from 'bcryptjs'
+import { trackerUrl } from './actions/setTrackerUrl'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
 import {
   assetsPath,
   dbMounts,
+  defaultAdminPassword,
   pgIsReady,
   pgdataSubpath,
   postgresDb,
   postgresPath,
   postgresUser,
+  readAdminPasswordHash,
   tolerant,
   trackerPort,
   uiPort,
   umamiEnv,
-  writeAdminPassword,
+  writeAdminPasswordHash,
 } from './utils'
 
 export const main = sdk.setupMain(async ({ effects }) => {
@@ -35,12 +39,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
   }
   const { postgresPassword, appSecret, twoFactorEncryptionKey } = store
 
-  // Read once: Set Admin Password applies a password itself while the database is up.
-  if (!(await storeJson.read((s) => s.adminPassword).once())) {
-    throw new Error(i18n('No admin password has been set'))
-  }
-
   const env = umamiEnv({ postgresPassword, appSecret, twoFactorEncryptionKey })
+  const tracker = (await trackerUrl.bestUsable(effects).const())?.replace(
+    /\/+$/,
+    '',
+  )
 
   const postgresSub = sdk.SubContainer.of(
     effects,
@@ -109,24 +112,38 @@ export const main = sdk.setupMain(async ({ effects }) => {
         fn: async () => {
           const admin = await storeJson
             .read((s) => ({
-              password: s.adminPassword,
+              hash: s.adminPasswordHash,
               pending: s.adminPasswordPending,
             }))
             .once()
-          if (!admin?.pending || !admin.password) return null
-          const username = await writeAdminPassword(
+          const live = await readAdminPasswordHash(
             postgresSub,
             postgresPassword,
-            admin.password,
           )
           // Stays pending rather than failing the start; the action reports it while Umami runs.
-          if (!username) {
-            console.error(i18n('The Umami admin account no longer exists'))
+          if (!live) {
+            if (admin?.pending) {
+              console.error(i18n('The Umami admin account no longer exists'))
+            }
             return null
           }
+          const isDefault = compareSync(defaultAdminPassword, live)
+          if (!admin?.hash) {
+            if (isDefault) {
+              throw new Error(i18n('No admin password has been set'))
+            }
+            return null
+          }
+          if (!admin.pending && !isDefault) return null
+          const username = await writeAdminPasswordHash(
+            postgresSub,
+            postgresPassword,
+            admin.hash,
+          )
+          if (!username) return null
           if (
-            (await storeJson.read((s) => s.adminPassword).once()) ===
-            admin.password
+            (await storeJson.read((s) => s.adminPasswordHash).once()) ===
+            admin.hash
           ) {
             await storeJson.merge(effects, {
               adminUsername: username,
@@ -143,7 +160,17 @@ export const main = sdk.setupMain(async ({ effects }) => {
       exec: {
         command: sdk.useEntrypoint(),
         cwd: '/app',
-        env: { ...env, SKIP_DB_CHECK: '1' },
+        env: {
+          ...env,
+          SKIP_DB_CHECK: '1',
+          ...(tracker
+            ? {
+                LINKS_URL: `${tracker}/q`,
+                PIXELS_URL: `${tracker}/p`,
+                TRACKER_SCRIPT_NAME: `${tracker}/script.js`,
+              }
+            : {}),
+        },
       },
       ready: {
         display: i18n('Dashboard'),

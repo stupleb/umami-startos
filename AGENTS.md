@@ -10,3 +10,6 @@ bare clone with no workspace, the full guide is at <https://docs.start9.com/pack
   dependents resolve the internal tracker port by them.
 - Don't add `proxy` to the `internal-tracker` binding: StartOS's proxy would replace the
   dependent's `X-Forwarded-For` with the dependent's container address.
+- Keep the `admin-password` oneshot reading the admin's hash from the database: deciding from
+  `store.json` alone would let an install whose database and `store.json` disagree serve
+  `admin`/`umami`.

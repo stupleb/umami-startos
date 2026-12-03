@@ -13,9 +13,6 @@ Two interfaces:
 - **Tracker** — serves only the tracking script and the endpoints it reports to. This is the
   address your sites' visitors load, so it needs a public domain.
 
-Umami's telemetry, update notices and the favicons it would fetch from DuckDuckGo for each
-referrer are switched off.
-
 ## Getting set up
 
 1. **Run Set Admin Password.** StartOS asks for it before Umami can start. Copy the username
@@ -24,35 +21,38 @@ referrer are switched off.
 3. **Give the Tracker a public domain.** On the **Tracker** interface, add a public domain. Pick a
    name that doesn't start with `umami.`: ad blockers block tracking scripts from hosts named
    that way. Something like `stats.example.com` works.
-4. **Add a website.** In the dashboard, click **Websites**, then **Add website**, and enter its
+4. **Run Set Tracker URL** and choose that domain. StartOS asks for it. Umami restarts to apply
+   it.
+5. **Add a website.** In the dashboard, click **Websites**, then **Add website**, and enter its
    name and domain.
-5. **Copy the tracking code.** Click **Edit** on the website and copy the code under
-   **Tracking code**. It contains the address you opened the dashboard on. Replace that address
-   with your Tracker's public domain, so it reads like this:
+6. **Copy the tracking code.** Click **Edit** on the website and copy the code under
+   **Tracking code**. It loads the script from your Tracker:
 
    ```text
    <script defer src="https://stats.example.com/script.js" data-website-id="…"></script>
    ```
 
-6. **Paste it into your site's `<head>`.** In Ghost, open **Settings**, find **Code injection**,
+7. **Paste it into your site's `<head>`.** In Ghost, open **Settings**, find **Code injection**,
    and paste it into **Site header**.
-7. **Visit your site.** The visit shows up in the dashboard within a few seconds.
+8. **Visit your site.** The visit shows up in the dashboard within a few seconds.
 
 ## Using Umami
 
 ### Actions
 
 - **Set Admin Password** — generates a new password for the admin account and shows it. Run it
-  again whenever you lose the password; each run replaces the previous one.
+  again whenever you lose the password. Each run replaces the previous password and signs the
+  account out everywhere; its API keys keep working.
+- **Set Tracker URL** — chooses the Tracker address Umami puts in tracking codes and in link and
+  pixel URLs. Run it again if you give the Tracker a different domain.
 
 ### Your own visits
 
-To keep your own visits out of the statistics, open your site, open the browser's developer
-console, and run `localStorage.setItem('umami.disabled', 1)`. It applies to that site in that
-browser only.
+To keep your own visits out of the statistics, follow Umami's
+[Exclude my own visits](https://docs.umami.is/docs/exclude-my-own-visits) guide.
 
 ### Replays, links and pixels
 
-Session replays, heatmaps, links and pixels work through the Tracker too. The replay snippet and
-the URLs Umami shows for links and pixels use the dashboard's address; swap in your Tracker's
-public domain before you use them.
+Session replays, heatmaps, links and pixels work through the Tracker too. Links and pixels already
+use your Tracker's address. The session replay snippet uses the dashboard's address; swap in your
+Tracker's public domain before you use it.

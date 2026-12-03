@@ -1,7 +1,12 @@
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
-import { getRandomPassword, pgIsReady, writeAdminPassword } from '../utils'
+import {
+  getRandomPassword,
+  hashPassword,
+  pgIsReady,
+  writeAdminPasswordHash,
+} from '../utils'
 
 export const setAdminPassword = sdk.Action.withoutInput(
   'set-admin-password',
@@ -11,8 +16,10 @@ export const setAdminPassword = sdk.Action.withoutInput(
     description: i18n(
       'Generate a new random password for the Umami admin account and show it. Replaces any existing password.',
     ),
-    warning: (await storeJson.read((s) => s.adminPassword).const(effects))
-      ? i18n('Replaces the current admin password.')
+    warning: (await storeJson.read((s) => s.adminPasswordHash).const(effects))
+      ? i18n(
+          'Replaces the current admin password and signs that account out everywhere. Its API keys keep working.',
+        )
       : null,
     allowedStatuses: 'any',
     group: null,
@@ -26,10 +33,11 @@ export const setAdminPassword = sdk.Action.withoutInput(
       throw new Error(i18n('The package has not finished installing'))
     }
     const password = getRandomPassword()
+    const hash = hashPassword(password)
     let username = store.adminUsername ?? 'admin'
     let applied = false
 
-    if (store.adminPassword) {
+    if (store.adminPasswordHash) {
       await sdk.SubContainer.withTemp(
         effects,
         { imageId: 'postgres' },
@@ -37,7 +45,7 @@ export const setAdminPassword = sdk.Action.withoutInput(
         'set-admin-password',
         async (sub) => {
           if (!(await pgIsReady(sub, 3))) return
-          const live = await writeAdminPassword(sub, postgresPassword, password)
+          const live = await writeAdminPasswordHash(sub, postgresPassword, hash)
           if (!live) {
             throw new Error(i18n('The Umami admin account no longer exists'))
           }
@@ -49,7 +57,7 @@ export const setAdminPassword = sdk.Action.withoutInput(
 
     await storeJson.merge(effects, {
       adminUsername: username,
-      adminPassword: password,
+      adminPasswordHash: hash,
       adminPasswordPending: !applied,
     })
 

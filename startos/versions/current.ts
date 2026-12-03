@@ -1,21 +1,32 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
+import { storeJson } from '../fileModels/store.json'
+import { hashPassword } from '../utils'
 
 export const current = VersionInfo.of({
-  version: '3.5.1:0',
+  version: '3.5.1:1',
   releaseNotes: {
     en_US:
-      'Updated Umami to 3.5.1, with security fixes and funnel and goal improvements. Full release notes: https://github.com/umami-software/umami/releases/tag/v3.5.1',
+      'Tracking codes and link and pixel URLs in Umami now use your Tracker’s address. StartOS asks you to choose it with Set Tracker URL.',
     es_ES:
-      'Umami actualizado a 3.5.1, con correcciones de seguridad y mejoras en embudos y objetivos. Notas de la versión completas: https://github.com/umami-software/umami/releases/tag/v3.5.1',
+      'Los códigos de seguimiento y las URL de enlaces y píxeles de Umami ahora usan la dirección de tu rastreador. StartOS te pide que la elijas con Establecer URL del rastreador.',
     de_DE:
-      'Umami auf 3.5.1 aktualisiert, mit Sicherheitskorrekturen und Verbesserungen an Trichtern und Zielen. Vollständige Versionshinweise: https://github.com/umami-software/umami/releases/tag/v3.5.1',
+      'Tracking-Codes sowie Link- und Pixel-URLs in Umami verwenden jetzt die Adresse deines Trackers. StartOS bittet dich, sie mit „Tracker-URL festlegen“ zu wählen.',
     pl_PL:
-      'Zaktualizowano Umami do 3.5.1, z poprawkami bezpieczeństwa i ulepszeniami lejków i celów. Pełne informacje o wydaniu: https://github.com/umami-software/umami/releases/tag/v3.5.1',
+      'Kody śledzenia oraz adresy URL linków i pikseli w Umami używają teraz adresu Twojego Trackera. StartOS poprosi Cię o wybranie go akcją Ustaw adres URL Trackera.',
     fr_FR:
-      'Umami mis à jour vers 3.5.1, avec des correctifs de sécurité et des améliorations des entonnoirs et des objectifs. Notes de version complètes : https://github.com/umami-software/umami/releases/tag/v3.5.1',
+      'Les codes de suivi et les URL des liens et des pixels d’Umami utilisent désormais l’adresse de votre traceur. StartOS vous demande de la choisir avec Définir l’URL du traceur.',
   },
   migrations: {
-    up: async ({ effects }) => {},
+    up: async ({ effects }) => {
+      const store = await storeJson.read().once()
+      if (!store) return
+      const { adminPassword, ...rest } = store
+      if (typeof adminPassword !== 'string') return
+      await storeJson.write(effects, {
+        ...rest,
+        adminPasswordHash: hashPassword(adminPassword),
+      })
+    },
     down: IMPOSSIBLE,
   },
 })

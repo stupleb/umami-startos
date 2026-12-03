@@ -4,8 +4,7 @@ import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 
 export const watchAdminPassword = sdk.setupOnInit(async (effects) => {
-  const password = await storeJson.read((s) => s.adminPassword).const(effects)
-  if (!password) {
+  if (!(await storeJson.read((s) => s.adminPasswordHash).const(effects))) {
     await sdk.action.createOwnTask(effects, setAdminPassword, 'critical', {
       reason: i18n('Set the admin password before starting Umami'),
     })

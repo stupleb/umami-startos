@@ -23,13 +23,21 @@ const dict = {
   // actions/setAdminPassword.ts
   'Set Admin Password': 13,
   'Generate a new random password for the Umami admin account and show it. Replaces any existing password.': 14,
-  'Replaces the current admin password.': 15,
+  'Replaces the current admin password and signs that account out everywhere. Its API keys keep working.': 15,
   'The package has not finished installing': 16,
   'Admin Login': 17,
   'The new password is active. Sign in to Umami with it.': 18,
   'Umami applies this password when it next starts. Sign in with it once it is running.': 19,
   Username: 20,
   Password: 21,
+
+  // actions/setTrackerUrl.ts
+  'Set Tracker URL': 22,
+  'Choose the Tracker address Umami puts in tracking codes and in link and pixel URLs. Umami restarts to apply it.': 23,
+  URL: 24,
+
+  // init/taskTrackerUrl.ts
+  'Choose the Tracker address Umami shows in tracking codes and in link and pixel URLs': 25,
 } as const
 
 /**

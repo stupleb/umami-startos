@@ -21,11 +21,14 @@ export const postgresDb = 'umami'
 
 export const assetsPath = '/etc/startos'
 
-// Umami's first migration seeds the admin account under this id.
+// Umami's first migration seeds the admin account with this id and password.
 export const adminUserId = '41e2b680-648e-4b09-bcd7-3e2b10c06264'
+export const defaultAdminPassword = 'umami'
 
 export const getRandomPassword = () =>
   utils.getDefaultString({ charset: 'a-z,A-Z,0-9', len: 32 })
+
+export const hashPassword = (password: string) => hashSync(password, 10)
 
 export const dbMounts = sdk.Mounts.of().mountVolume({
   volumeId: 'db',
@@ -94,18 +97,40 @@ export const pgIsReady = async (sub: PostgresSub, timeoutSeconds: number) =>
     )
   ).exitCode === 0
 
-// Returns the admin's username, or null when that account no longer exists.
-export async function writeAdminPassword(
+const sqlLiteral = (value: string) => `'${value.replace(/'/g, "''")}'`
+
+const queryAdmin = async (
   sub: PostgresSub,
   postgresPassword: string,
-  password: string,
-): Promise<string | null> {
-  const hash = hashSync(password, 10)
-  const res = await sub.execFail(
-    psql(
-      `UPDATE "user" SET password = '${hash}', updated_at = now() WHERE user_id = '${adminUserId}' AND deleted_at IS NULL RETURNING username`,
-    ),
-    { env: { PGPASSWORD: postgresPassword }, timeout: 30_000 },
+  sql: string,
+) =>
+  (
+    await sub.execFail(psql(sql), {
+      env: { PGPASSWORD: postgresPassword },
+      timeout: 30_000,
+    })
+  ).stdout
+    .toString()
+    .trim() || null
+
+// Each returns null when the admin account no longer exists.
+export const readAdminPasswordHash = (
+  sub: PostgresSub,
+  postgresPassword: string,
+) =>
+  queryAdmin(
+    sub,
+    postgresPassword,
+    `SELECT password FROM "user" WHERE user_id = ${sqlLiteral(adminUserId)} AND deleted_at IS NULL`,
   )
-  return res.stdout.toString().trim() || null
-}
+
+export const writeAdminPasswordHash = (
+  sub: PostgresSub,
+  postgresPassword: string,
+  hash: string,
+) =>
+  queryAdmin(
+    sub,
+    postgresPassword,
+    `UPDATE "user" SET password = ${sqlLiteral(hash)}, updated_at = now() WHERE user_id = ${sqlLiteral(adminUserId)} AND deleted_at IS NULL RETURNING username`,
+  )

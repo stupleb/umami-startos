@@ -5,6 +5,7 @@ import { setInterfaces } from '../interfaces'
 import { sdk } from '../sdk'
 import { versionGraph } from '../versions'
 import { seedFiles } from './seedFiles'
+import { taskTrackerUrl } from './taskTrackerUrl'
 import { watchAdminPassword } from './watchAdminPassword'
 
 export const init = sdk.setupInit(
@@ -13,6 +14,7 @@ export const init = sdk.setupInit(
   seedFiles,
   setInterfaces,
   actions,
+  taskTrackerUrl,
   dependencies,
   watchAdminPassword,
 )
