@@ -7,7 +7,7 @@ PostgreSQL and an nginx image beside it.
 
 ### Umami
 
-`ghcr.io/umami-software/umami`, tagged with the bare release version (`3.5.0`, no `v`):
+`ghcr.io/umami-software/umami`, tagged with the bare release version (`3.5.1`, no `v`):
 
 ```bash
 gh release view -R umami-software/umami --json tagName -q .tagName
@@ -32,7 +32,7 @@ gh api 'repos/postgres/postgres/git/matching-refs/tags/REL_18_' --jq '.[].ref | 
 ### nginx
 
 `nginx:<version>-alpine`, following the stable line, whose minor version is even
-(`release-1.30.7` is `1.30.7-alpine`):
+(`release-1.30.8` is `1.30.8-alpine`):
 
 ```bash
 gh release list -R nginx/nginx --limit 10 --json tagName -q '.[].tagName' | grep -E '^release-1\.[0-9]*[02468]\.[0-9]+$' | head -1

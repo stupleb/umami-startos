@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.5.0:1',
+  version: '3.5.1:0',
   releaseNotes: {
     en_US:
-      'Other services on the same server can now send visits to Umami over an internal port.',
+      'Updated Umami to 3.5.1, with security fixes and funnel and goal improvements. Full release notes: https://github.com/umami-software/umami/releases/tag/v3.5.1',
     es_ES:
-      'Otros servicios del mismo servidor ahora pueden enviar visitas a Umami a través de un puerto interno.',
+      'Umami actualizado a 3.5.1, con correcciones de seguridad y mejoras en embudos y objetivos. Notas de la versión completas: https://github.com/umami-software/umami/releases/tag/v3.5.1',
     de_DE:
-      'Andere Dienste auf demselben Server können Besuche jetzt über einen internen Port an Umami senden.',
+      'Umami auf 3.5.1 aktualisiert, mit Sicherheitskorrekturen und Verbesserungen an Trichtern und Zielen. Vollständige Versionshinweise: https://github.com/umami-software/umami/releases/tag/v3.5.1',
     pl_PL:
-      'Inne usługi na tym samym serwerze mogą teraz wysyłać wizyty do Umami przez port wewnętrzny.',
+      'Zaktualizowano Umami do 3.5.1, z poprawkami bezpieczeństwa i ulepszeniami lejków i celów. Pełne informacje o wydaniu: https://github.com/umami-software/umami/releases/tag/v3.5.1',
     fr_FR:
-      'Les autres services du même serveur peuvent désormais envoyer des visites à Umami par un port interne.',
+      'Umami mis à jour vers 3.5.1, avec des correctifs de sécurité et des améliorations des entonnoirs et des objectifs. Notes de version complètes : https://github.com/umami-software/umami/releases/tag/v3.5.1',
   },
   migrations: {
     up: async ({ effects }) => {},

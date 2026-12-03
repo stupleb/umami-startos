@@ -13,7 +13,7 @@ export const manifest = setupManifest({
   volumes: ['startos', 'db'],
   images: {
     umami: {
-      source: { dockerTag: 'ghcr.io/umami-software/umami:3.5.0' },
+      source: { dockerTag: 'ghcr.io/umami-software/umami:3.5.1' },
       arch: ['x86_64', 'aarch64'],
     },
     postgres: {
@@ -21,7 +21,7 @@ export const manifest = setupManifest({
       arch: ['x86_64', 'aarch64'],
     },
     nginx: {
-      source: { dockerTag: 'nginx:1.30.7-alpine' },
+      source: { dockerTag: 'nginx:1.30.8-alpine' },
       arch: ['x86_64', 'aarch64'],
     },
   },
