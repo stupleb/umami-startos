@@ -6,15 +6,15 @@ export const current = VersionInfo.of({
   version: '3.5.1:1',
   releaseNotes: {
     en_US:
-      'Tracking codes and link and pixel URLs in Umami now use your Tracker’s address. StartOS asks you to choose it with Set Tracker URL.',
+      'Initial release. Set Admin Password has to run before Umami can start, and Set Tracker URL chooses the address Umami uses in tracking codes and in link and pixel URLs.',
     es_ES:
-      'Los códigos de seguimiento y las URL de enlaces y píxeles de Umami ahora usan la dirección de tu rastreador. StartOS te pide que la elijas con Establecer URL del rastreador.',
+      'Versión inicial. La acción Establecer contraseña de administrador debe ejecutarse antes de que Umami pueda iniciarse, y Establecer URL del rastreador elige la dirección que Umami usa en los códigos de seguimiento y en las URL de enlaces y píxeles.',
     de_DE:
-      'Tracking-Codes sowie Link- und Pixel-URLs in Umami verwenden jetzt die Adresse deines Trackers. StartOS bittet dich, sie mit „Tracker-URL festlegen“ zu wählen.',
+      'Erstveröffentlichung. „Administratorpasswort festlegen“ muss laufen, bevor Umami starten kann, und „Tracker-URL festlegen“ wählt die Adresse, die Umami in Tracking-Codes sowie in Link- und Pixel-URLs verwendet.',
     pl_PL:
-      'Kody śledzenia oraz adresy URL linków i pikseli w Umami używają teraz adresu Twojego Trackera. StartOS poprosi Cię o wybranie go akcją Ustaw adres URL Trackera.',
+      'Pierwsze wydanie. Akcję Ustaw hasło administratora trzeba uruchomić, zanim Umami będzie mogło wystartować, a Ustaw adres URL Trackera wybiera adres, którego Umami używa w kodach śledzenia oraz w adresach URL linków i pikseli.',
     fr_FR:
-      'Les codes de suivi et les URL des liens et des pixels d’Umami utilisent désormais l’adresse de votre traceur. StartOS vous demande de la choisir avec Définir l’URL du traceur.',
+      'Version initiale. L’action Définir le mot de passe administrateur doit être exécutée avant le démarrage d’Umami, et Définir l’URL du traceur choisit l’adresse qu’Umami utilise dans les codes de suivi et dans les URL des liens et des pixels.',
   },
   migrations: {
     up: async ({ effects }) => {
